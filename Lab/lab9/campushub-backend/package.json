@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "seed": "tsx --env-file-if-exists=.env src/scripts/seed.ts",
+    "e2e:server": "tsx src/scripts/e2e-server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "lint:openapi": "redocly lint docs/openapi.yaml",

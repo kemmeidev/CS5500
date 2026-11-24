@@ -26,6 +26,7 @@ Run from `campushub-backend/`.
 | `npm run lint:openapi`  | Redocly lint of `docs/openapi.yaml`                                         |
 | `npm run format`        | Prettier write                                                              |
 | `npm run seed`          | Reset the DB: upsert seed resources, clear reservations (not in production) |
+| `npm run e2e:server`    | API on a seeded in-memory MongoDB, for the Playwright suite (`../e2e/`)     |
 
 `.env` is loaded by Node's native `--env-file-if-exists`, so there is deliberately no
 `dotenv` dependency. `dev`, `start` and `seed` exit at startup if MongoDB at
@@ -47,7 +48,8 @@ src/
 ├── app.ts         # Express assembly only (exported for Supertest): no DB, no listen
 ├── server.ts      # runtime entry: DB connection, listen, graceful shutdown
 ├── config/        # typed env loading (the only process.env reader) + DB connection
-├── scripts/       # CLI entry points (seed): import config + services only, never models
+├── scripts/       # CLI entry points (seed, e2e-server): import config + services
+│                  # (+ app.ts for e2e-server) only, never models
 ├── routes/        # path → controller wiring
 ├── controllers/   # HTTP request/response handling
 ├── middleware/    # app-level Express middleware (errorHandler.ts: 404 + error mapping)
@@ -137,8 +139,10 @@ the import. No `require`, `module.exports` or `__dirname` (use `import.meta.dirn
 
 No hard-coded ports, URIs or secrets. `process.env` is read only in `src/config/`,
 which validates at startup and fails fast. Every new variable goes into `.env-example`
-with a comment. The one exception is `src/test/setup.ts`, which _writes_ test
-defaults before any test imports `src/config/`.
+with a comment. The two exceptions are `src/test/setup.ts` and
+`src/scripts/e2e-server.ts`, which _write_ test values (the in-memory MongoDB URI)
+before anything imports `src/config/`. `e2e-server.ts` needs the dev-only
+`mongodb-memory-server`, so `tsconfig.build.json` keeps it out of `dist/`.
 
 ## Testing
 

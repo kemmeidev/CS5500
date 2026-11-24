@@ -2,5 +2,5 @@
   // Production build: tests and the test harness never reach dist/.
   "extends": "./tsconfig.json",
   "include": ["src"],
-  "exclude": ["src/**/__tests__/**", "src/test/**"]
+  "exclude": ["src/**/__tests__/**", "src/test/**", "src/scripts/e2e-server.ts"]
 }

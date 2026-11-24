@@ -28,3 +28,8 @@ campushub-backend/docs/lab4-steering-log.md
 client/docs/lab5-error-handling-audit.md
 client/docs/screenshots/
 docs/lab6-bloat-audit.md
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
