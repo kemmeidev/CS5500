@@ -7,6 +7,8 @@ import {
   NotFoundError,
   ValidationError,
 } from "./domain.errors.js";
+import { assertActsFor } from "./auth.service.js";
+import type { IAuthUser } from "./auth.service.js";
 import { findResourceById, isObjectIdString } from "./resource.service.js";
 
 type CreateReservationField = keyof CreateReservationRequest;
@@ -193,8 +195,12 @@ async function insertIfFree(
   return toReservation(doc.toObject());
 }
 
-export async function createReservation(body: unknown): Promise<Reservation> {
+export async function createReservation(
+  body: unknown,
+  actor: IAuthUser,
+): Promise<Reservation> {
   const input = parseCreateReservation(body);
+  assertActsFor(actor, input.userId);
 
   const resource = await findResourceById(input.resourceId);
   if (resource === undefined) {
@@ -224,16 +230,32 @@ export async function listReservationsForUser(
   return docs.map(toReservation);
 }
 
-// A single conditional update, not read-then-write, so of two concurrent cancels
-// exactly one matches. A cancelled reservation stops blocking its slot because
-// the overlap check in insertIfFree ignores CANCELLED.
-export async function cancelReservation(id: string): Promise<Reservation> {
+function requireReservationId(id: string): Types.ObjectId {
   if (!isObjectIdString(id)) {
     throw new ValidationError(
       "id must be a 24-character hexadecimal ObjectId.",
     );
   }
-  const reservationId = new Types.ObjectId(id);
+  return new Types.ObjectId(id);
+}
+
+// userId never changes after creation, so checking it before cancelReservation
+// runs cannot race with a concurrent update.
+export async function getReservationOwner(id: string): Promise<string> {
+  const owner = await ReservationModel.findById(requireReservationId(id))
+    .select({ userId: 1 })
+    .lean<{ userId: string }>();
+  if (owner === null) {
+    throw new NotFoundError(`Reservation ${id} does not exist.`);
+  }
+  return owner.userId;
+}
+
+// A single conditional update, not read-then-write, so of two concurrent cancels
+// exactly one matches. A cancelled reservation stops blocking its slot because
+// the overlap check in insertIfFree ignores CANCELLED.
+export async function cancelReservation(id: string): Promise<Reservation> {
+  const reservationId = requireReservationId(id);
   const cancelled = await ReservationModel.findOneAndUpdate(
     { _id: reservationId, status: { $ne: "CANCELLED" } },
     { $set: { status: "CANCELLED" } },

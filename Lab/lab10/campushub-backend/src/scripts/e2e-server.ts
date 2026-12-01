@@ -10,6 +10,8 @@ const mongo = await MongoMemoryServer.create();
 process.env["MONGODB_URI"] = mongo.getUri();
 process.env["NODE_ENV"] = "test";
 process.env["PORT"] ??= "3000";
+// playwright.config.ts passes the secret it mints the client's token with.
+process.env["JWT_SECRET"] ??= "e2e-only-jwt-secret-0123456789abcdef";
 
 const { connectDatabase, disconnectDatabase } =
   await import("../config/database.config.js");

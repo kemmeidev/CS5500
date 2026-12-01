@@ -27,6 +27,7 @@ Run from `campushub-backend/`.
 | `npm run format`        | Prettier write                                                              |
 | `npm run seed`          | Reset the DB: upsert seed resources, clear reservations (not in production) |
 | `npm run e2e:server`    | API on a seeded in-memory MongoDB, for the Playwright suite (`../e2e/`)     |
+| `npm run token -- <id>` | Print a dev access token (`[STUDENT\|STAFF\|ADMIN]`, default STUDENT; 8 h)  |
 
 `.env` is loaded by Node's native `--env-file-if-exists`, so there is deliberately no
 `dotenv` dependency. `dev`, `start` and `seed` exit at startup if MongoDB at
@@ -48,11 +49,12 @@ src/
 ├── app.ts         # Express assembly only (exported for Supertest): no DB, no listen
 ├── server.ts      # runtime entry: DB connection, listen, graceful shutdown
 ├── config/        # typed env loading (the only process.env reader) + DB connection
-├── scripts/       # CLI entry points (seed, e2e-server): import config + services
+├── scripts/       # CLI entry points (seed, e2e-server, mint-token): import config + services
 │                  # (+ app.ts for e2e-server) only, never models
 ├── routes/        # path → controller wiring
 ├── controllers/   # HTTP request/response handling
-├── middleware/    # app-level Express middleware (errorHandler.ts: 404 + error mapping)
+├── middleware/    # Express middleware: errorHandler.ts (404 + error mapping),
+│                  # auth.ts (JWT authN + ownership authZ), sanitize.ts (injection/HPP)
 ├── services/      # business logic + domain errors
 ├── models/        # Mongoose schemas and their interfaces
 └── test/          # Jest harness: setup.ts (in-memory MongoDB) + fixtures.ts
@@ -89,9 +91,9 @@ entity in PascalCase: `<Entity>.model.ts` (`Reservation.model.ts`).
 ## Dependencies
 
 - Runtime: `@campushub/shared` (workspace package), `express`, `mongoose` (the only MongoDB access layer: no raw driver, ORM
-  or query builder).
-- Dev: `typescript`, `tsx`, `@types/node`, `@types/express`, `eslint`,
-  `typescript-eslint`, `prettier`, `@redocly/cli`; for tests `jest`, `@jest/globals`,
+  or query builder), `jsonwebtoken` (used only by `services/auth.service.ts`).
+- Dev: `typescript`, `tsx`, `@types/node`, `@types/express`, `@types/jsonwebtoken`,
+  `eslint`, `typescript-eslint`, `eslint-plugin-security`, `prettier`, `@redocly/cli`; for tests `jest`, `@jest/globals`,
   `ts-jest`, `@types/jest`, `supertest`, `@types/supertest`, `mongodb-memory-server`.
   `ts-node` is used only by Jest to load `jest.config.ts`. Its ESM loader is broken
   on Node 24+, so never use it in a script.
@@ -106,7 +108,7 @@ entity in PascalCase: `<Entity>.model.ts` (`Reservation.model.ts`).
 
 | Layer          | Contains                                                            | Never contains                                                        |
 | -------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `routes/`      | `Router()`, path strings, the controller reference as handler       | Handler bodies (even one-line inline handlers), validation, DB access |
+| `routes/`      | `Router()`, path strings, `middleware/` guards, then the controller | Handler bodies (even one-line inline handlers), validation, DB access |
 | `controllers/` | Read `req`, call exactly one service, set status, send the body     | Any Mongoose call, business rules, orchestration                      |
 | `services/`    | Business logic, domain validation, Mongoose model calls             | Express types, status codes, `res.*`, any knowledge of HTTP           |
 | `models/`      | Schemas typed against an exported interface, indexes, schema checks | Business logic, HTTP concerns, cross-model orchestration              |
@@ -115,12 +117,25 @@ Imports flow one way, `routes → controllers → services → models`, and neve
 layer or point upward. Shared helpers go in `src/config/` (or a new `src/utils/`,
 after amending this file).
 
+## Security
+
+- Every reservation route runs `authenticate` (401), then an authorization guard
+  from `middleware/auth.ts` (403), before its controller. A new route that touches a
+  user's data must do the same; only `/resources` and `/health` are public.
+- Ownership is decided from the verified token (`req.auth`, via `requireAuth`),
+  never from a client-supplied `userId`. Only `ADMIN` may act for another user.
+- `middleware/sanitize.ts` rejects `$`/dotted keys and repeated query parameters
+  app-wide. Keep it: services still type-check every field, but it is the boundary.
+- `npm run lint` runs `eslint-plugin-security` with `--max-warnings 0`. A
+  `security/*` disable needs a same-line reason that shows the input is not
+  client-controlled.
+
 ## Errors
 
 - Services throw `DomainError` subclasses (`services/domain.errors.ts`).
-  `errorHandler` maps them to 400 / 404 / 409, and maps anything else to a
-  generic 500. `middleware/` is mounted by `app.ts` and may import only
-  `services/domain.errors.ts` and `@campushub/shared`.
+  `errorHandler` maps them to 400 / 401 / 403 / 404 / 409 (and an oversized body to
+  413), and maps anything else to a generic 500. `middleware/` is mounted by `app.ts`
+  or a router and may import `services/` (never `models/`) and `@campushub/shared`.
 - **Controllers contain no `try/catch` and take no `next`.** Express 5 forwards
   sync throws and rejected promises to `middleware/errorHandler.ts`, the only place
   where errors become HTTP responses. A controller never swallows an error and never
@@ -137,11 +152,12 @@ the import. No `require`, `module.exports` or `__dirname` (use `import.meta.dirn
 
 ## Configuration
 
-No hard-coded ports, URIs or secrets. `process.env` is read only in `src/config/`,
+No hard-coded ports, URIs or secrets (`JWT_SECRET` included: at least 32 characters,
+validated at startup). `process.env` is read only in `src/config/`,
 which validates at startup and fails fast. Every new variable goes into `.env-example`
 with a comment. The two exceptions are `src/test/setup.ts` and
 `src/scripts/e2e-server.ts`, which _write_ test values (the in-memory MongoDB URI)
-before anything imports `src/config/`. `e2e-server.ts` needs the dev-only
+before anything imports `src/config/`, plus a fixed test `JWT_SECRET`. `e2e-server.ts` needs the dev-only
 `mongodb-memory-server`, so `tsconfig.build.json` keeps it out of `dist/`.
 
 ## Testing

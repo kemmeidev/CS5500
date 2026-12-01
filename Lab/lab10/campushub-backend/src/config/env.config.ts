@@ -4,6 +4,7 @@ export interface IAppConfig {
   port: number;
   nodeEnv: NodeEnv;
   mongodbUri: string;
+  jwtSecret: string;
 }
 
 const NODE_ENVS: readonly NodeEnv[] = ["development", "test", "production"];
@@ -38,11 +39,24 @@ function parseNodeEnv(raw: string): NodeEnv {
   return match;
 }
 
+// HS256 is only as strong as its key; 32 bytes matches the hash output size.
+const MIN_JWT_SECRET_LENGTH = 32;
+
+function parseJwtSecret(raw: string): string {
+  if (raw.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(
+      `Invalid JWT_SECRET: must be at least ${MIN_JWT_SECRET_LENGTH} characters (try \`openssl rand -hex 32\`)`,
+    );
+  }
+  return raw;
+}
+
 function loadConfig(): IAppConfig {
   return {
     port: parsePort(requireEnv("PORT")),
     nodeEnv: parseNodeEnv(requireEnv("NODE_ENV")),
     mongodbUri: requireEnv("MONGODB_URI"),
+    jwtSecret: parseJwtSecret(requireEnv("JWT_SECRET")),
   };
 }
 

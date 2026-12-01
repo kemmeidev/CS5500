@@ -25,5 +25,15 @@ function shutdown(signal: NodeJS.Signals): void {
   });
 }
 
+// A rejection or throw outside a request (Express 5 handles those) leaves the
+// process in an unknown state: log it, then shut down instead of running on.
+function crash(err: unknown): void {
+  console.error("Fatal error, shutting down:", err);
+  process.exitCode = 1;
+  shutdown("SIGTERM");
+}
+
+process.on("unhandledRejection", crash);
+process.on("uncaughtException", crash);
 process.once("SIGINT", shutdown);
 process.once("SIGTERM", shutdown);

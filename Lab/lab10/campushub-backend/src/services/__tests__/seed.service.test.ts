@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from "@jest/globals";
 import { config } from "../../config/env.config.js";
 import { ReservationModel } from "../../models/Reservation.model.js";
 import { ResourceModel } from "../../models/Resource.model.js";
-import { createResource, reservationBody } from "../../test/fixtures.js";
+import {
+  ADMIN_ACTOR,
+  createResource,
+  reservationBody,
+} from "../../test/fixtures.js";
 import { createReservation } from "../reservation.service.js";
 import { seedDatabase } from "../seed.service.js";
 
@@ -15,7 +19,7 @@ describe("seedDatabase", () => {
 
   it("inserts the four seed resources and clears reservations", async () => {
     const extra = await createResource({ name: "Not a seed" });
-    await createReservation(reservationBody(extra));
+    await createReservation(reservationBody(extra), ADMIN_ACTOR);
 
     const summary = await seedDatabase();
     expect(summary).toEqual({ resourcesUpserted: 4, reservationsDeleted: 1 });

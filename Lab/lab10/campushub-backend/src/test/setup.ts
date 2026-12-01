@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll } from "@jest/globals";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
+import { TEST_JWT_SECRET } from "./fixtures.js";
 
 // src/config/env.config.ts validates at import time, so test defaults must exist
 // before any test file imports it. MONGODB_URI is a placeholder: tests connect to
@@ -8,6 +9,8 @@ import mongoose from "mongoose";
 process.env["NODE_ENV"] = "test";
 process.env["PORT"] ??= "3000";
 process.env["MONGODB_URI"] ??= "mongodb://127.0.0.1:1/unused";
+// Overwritten, not defaulted: test tokens are signed with this exact secret.
+process.env["JWT_SECRET"] = TEST_JWT_SECRET;
 
 let mongo: MongoMemoryServer | undefined;
 

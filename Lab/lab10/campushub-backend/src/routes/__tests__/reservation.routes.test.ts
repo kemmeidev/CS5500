@@ -6,11 +6,14 @@ import app from "../../app.js";
 import { ResourceModel } from "../../models/Resource.model.js";
 import {
   MISSING_ID,
+  authHeader,
   createResource,
   reservationBody,
 } from "../../test/fixtures.js";
 
 const OBJECT_ID = /^[0-9a-f]{24}$/;
+// Owner of reservationBody()'s default userId; security.routes.test.ts covers the rest.
+const AUTH = authHeader("student-1");
 
 // Supertest types res.body as any; read it through the contract types instead.
 function errorOf(res: Response): ErrorResponse {
@@ -35,6 +38,7 @@ describe("POST /api/v1/reservations", () => {
     const resourceId = await createResource();
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId));
 
     expect(res.status).toBe(201);
@@ -53,11 +57,13 @@ describe("POST /api/v1/reservations", () => {
     const resourceId = await createResource();
     await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId))
       .expect(201);
 
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", authHeader("student-2"))
       .send(
         reservationBody(
           resourceId,
@@ -78,6 +84,7 @@ describe("POST /api/v1/reservations", () => {
     const resourceId = await createResource({ isAvailable: false });
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId));
     expect(res.status).toBe(409);
     expect(errorOf(res).code).toBe("RESOURCE_UNAVAILABLE");
@@ -87,6 +94,7 @@ describe("POST /api/v1/reservations", () => {
     const resourceId = await createResource();
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(
         reservationBody(
           resourceId,
@@ -101,6 +109,7 @@ describe("POST /api/v1/reservations", () => {
   it("returns 400 for a resourceId that does not exist", async () => {
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(MISSING_ID));
     expect(res.status).toBe(400);
   });
@@ -126,6 +135,7 @@ describe("POST /api/v1/reservations", () => {
 
     const res = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId));
     expect(res.status).toBe(500);
     expect(res.body).toEqual({
@@ -204,10 +214,13 @@ describe("GET /api/v1/reservations/user/:userId", () => {
     const resourceId = await createResource();
     await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId))
       .expect(201);
 
-    const res = await request(app).get("/api/v1/reservations/user/student-1");
+    const res = await request(app)
+      .get("/api/v1/reservations/user/student-1")
+      .set("Authorization", AUTH);
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(reservationsOf(res)[0]?.resourceId).toBe(resourceId);
@@ -219,28 +232,31 @@ describe("PATCH /api/v1/reservations/:id/cancel", () => {
     const resourceId = await createResource();
     const created = await request(app)
       .post("/api/v1/reservations")
+      .set("Authorization", AUTH)
       .send(reservationBody(resourceId));
     const url = `/api/v1/reservations/${reservationOf(created).id}/cancel`;
 
-    const first = await request(app).patch(url);
+    const first = await request(app).patch(url).set("Authorization", AUTH);
     expect(first.status).toBe(200);
     expect(reservationOf(first).status).toBe("CANCELLED");
 
-    const second = await request(app).patch(url);
+    const second = await request(app).patch(url).set("Authorization", AUTH);
     expect(second.status).toBe(409);
     expect(errorOf(second).code).toBe("ALREADY_CANCELLED");
   });
 
   it("returns 404 for a reservation that does not exist", async () => {
-    const res = await request(app).patch(
-      `/api/v1/reservations/${MISSING_ID}/cancel`,
-    );
+    const res = await request(app)
+      .patch(`/api/v1/reservations/${MISSING_ID}/cancel`)
+      .set("Authorization", AUTH);
     expect(res.status).toBe(404);
     expect(errorOf(res).code).toBe("NOT_FOUND");
   });
 
   it("returns 400 for a malformed id", async () => {
-    const res = await request(app).patch("/api/v1/reservations/abc/cancel");
+    const res = await request(app)
+      .patch("/api/v1/reservations/abc/cancel")
+      .set("Authorization", AUTH);
     expect(res.status).toBe(400);
   });
 });

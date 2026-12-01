@@ -24,3 +24,15 @@ export class NotFoundError extends DomainError {
     super("NOT_FOUND", message);
   }
 }
+
+export class UnauthorizedError extends DomainError {
+  constructor(message: string) {
+    super("UNAUTHORIZED", message);
+  }
+}
+
+export class ForbiddenError extends DomainError {
+  constructor(message: string) {
+    super("FORBIDDEN", message);
+  }
+}
