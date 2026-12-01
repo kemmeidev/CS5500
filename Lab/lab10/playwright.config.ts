@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { E2E_JWT_SECRET, tokenFor } from './e2e/support/auth.ts'
 
 const CLIENT_URL = 'http://localhost:5173'
 const API_HEALTH_URL = 'http://localhost:3000/api/v1/health'
@@ -22,6 +23,7 @@ export default defineConfig({
     {
       name: 'API',
       command: 'npm run e2e:server -w campushub-backend',
+      env: { JWT_SECRET: E2E_JWT_SECRET },
       url: API_HEALTH_URL,
       reuseExistingServer: false,
       // The first run downloads a MongoDB binary for mongodb-memory-server.
@@ -31,6 +33,9 @@ export default defineConfig({
     {
       name: 'Client',
       command: 'npm run dev -w client -- --strictPort',
+      // Overrides any developer token in client/.env.local: the browser signs in
+      // as the E2E user, with a token the E2E API server accepts.
+      env: { VITE_AUTH_TOKEN: tokenFor('user-456') },
       url: CLIENT_URL,
       reuseExistingServer: false,
       timeout: 60_000,

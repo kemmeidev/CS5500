@@ -22,6 +22,10 @@ Run from `client/`.
 
 The dev server proxies `/api` to `http://localhost:3000` (`vite.config.ts`), so the
 backend needs no CORS. `VITE_API_BASE_URL` overrides the base URL (see `.env.example`).
+The reservation endpoints require a bearer token: put `VITE_AUTH_TOKEN` in
+`.env.local` (`cd ../campushub-backend && npm run token -- user-456`). The current
+user is that token's `sub`, read in `src/config/currentUser.ts`; `campushubApi.ts`
+sends it as `Authorization: Bearer …` on every call. There is no login flow yet.
 
 ---
 

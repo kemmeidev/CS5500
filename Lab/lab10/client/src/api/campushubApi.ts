@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../config/env.ts'
+import { API_BASE_URL, AUTH_TOKEN } from '../config/env.ts'
 import type {
   CreateReservationRequest,
   ErrorResponse,
@@ -51,7 +51,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
-      headers: { Accept: 'application/json', ...init.headers },
+      headers: {
+        Accept: 'application/json',
+        ...(AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {}),
+        ...init.headers,
+      },
     })
   } catch (err: unknown) {
     if (err instanceof DOMException && err.name === 'AbortError') {
