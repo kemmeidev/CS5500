@@ -295,6 +295,7 @@ describe("createReservation — request body validation", () => {
     "rejects a missing or blank %s",
     async (field) => {
       const missing: Record<string, string> = { ...valid };
+      // eslint-disable-next-line security/detect-object-injection -- `field` is a test literal
       delete missing[field];
       await expect(createReservation(missing)).rejects.toThrow(
         `${field} is required and must be a non-empty string.`,

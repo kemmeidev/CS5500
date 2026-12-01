@@ -9,6 +9,8 @@ export interface IAppConfig {
 const NODE_ENVS: readonly NodeEnv[] = ["development", "test", "production"];
 
 function requireEnv(name: string): string {
+  // `name` is always a literal from loadConfig(), never request input.
+  // eslint-disable-next-line security/detect-object-injection -- see above
   const value = process.env[name];
   if (value === undefined || value.trim() === "") {
     throw new Error(`Missing required environment variable: ${name}`);

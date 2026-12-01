@@ -1,4 +1,5 @@
 // @ts-check
+import pluginSecurity from "eslint-plugin-security";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -6,6 +7,12 @@ export default tseslint.config(
     ignores: ["dist/**", "node_modules/**"],
   },
   ...tseslint.configs.recommendedTypeChecked,
+  // Lab 10: OWASP-oriented static checks (object injection, unsafe regex,
+  // non-literal fs/require/RegExp, timing-unsafe comparisons, eval).
+  {
+    files: ["src/**/*.ts"],
+    ...pluginSecurity.configs.recommended,
+  },
   {
     files: ["src/**/*.ts"],
     languageOptions: {
