@@ -138,7 +138,8 @@ GET    /reservations/user/user-456 admin-1 ADMIN token             → 200
 The final scan output is in [security-scan-results.md](security-scan-results.md). The
 same scans (`npm audit --audit-level=high`, the security lint, and the Jest suite) run in
 CI on every push or PR touching `Lab/lab10/**`, through
-[`.github/workflows/security.yml`](../../../.github/workflows/security.yml).
+[`.github/workflows/security.yml`](../../../.github/workflows/security.yml). That workflow also
+carries lab8's Claude auto-heal job forward, with extra security guardrails.
 
 ## 5. Residual risk / out of scope
 

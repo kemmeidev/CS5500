@@ -162,6 +162,20 @@ and the `X-Powered-By` header. Against the unpatched code it failed 19 of 24 cas
 
 ## 5. Automated in CI
 
-`.github/workflows/security.yml` re-runs scans 1–3 and the Jest suite on every push or
-pull request touching `Lab/lab10/**`. It fails the build on any high or critical
-advisory or any security lint warning, and uploads the audit output as an artifact.
+`.github/workflows/security.yml` is the lab8 CI pipeline carried forward to `Lab/lab10`,
+with the security scans added. It runs on every push or pull request touching
+`Lab/lab10/**`:
+
+1. **`test` job:** `npm audit --audit-level=high` (and `--omit=dev`), `npm run lint`
+   with `eslint-plugin-security`, and the Jest suite with coverage thresholds. Every
+   check runs even if an earlier one fails. The build fails on any high or critical
+   advisory, any security lint warning, or any test failure. The audit and Jest logs
+   are uploaded as artifacts, and an audit summary appears on the run page.
+2. **`auto-fix` job (from lab8):** when Jest fails on a PR, the Claude Code agent
+   patches non-test `src/` code and CI opens a `fix/auto-heal-*` PR with a
+   human-review Audit Log. Lab 10 tightens it in four ways:
+   - The prompt adds security rules (`.github/prompts/auto-heal-security.md`): never
+     weaken the auth guards, the sanitizer or the token checks.
+   - A guardrail rejects any patch that adds an `eslint-disable`.
+   - The patch must also pass `npm audit` and the security lint.
+   - Audit or lint failures alone never start the agent; those are left to a human.

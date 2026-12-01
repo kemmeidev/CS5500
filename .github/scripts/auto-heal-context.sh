@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Builds the auto-heal agent's prompt: the instructions, the Jest failure log, the
 # source files the log points at, and the PR diff that introduced the failure.
-# Usage: auto-heal-context.sh <test-results.log> <base-branch> <output-file>
+# Usage: auto-heal-context.sh <test-results.log> <base-branch> <output-file> [lab-dir]
+# lab-dir defaults to Lab/lab8 (ci.yml); security.yml passes Lab/lab10.
 set -euo pipefail
 
 log_file="$1"
 base_ref="$2"
 out_file="$3"
+lab_dir="${4:-Lab/lab8}"
 repo_root="$(git rev-parse --show-toplevel)"
 
 {
-  cat "$repo_root/.github/prompts/auto-heal.md"
+  # The prompt names Lab/lab8; point it at the lab being healed (a no-op for lab8).
+  sed "s#Lab/lab8#${lab_dir}#g" "$repo_root/.github/prompts/auto-heal.md"
 
   echo
   echo '## Jest failure log (test-results.log)'
@@ -30,12 +33,12 @@ repo_root="$(git rev-parse --show-toplevel)"
   echo
   echo '## Source files changed by this PR (current contents)'
   git -C "$repo_root" diff --name-only "origin/${base_ref}...HEAD" -- \
-    'Lab/lab8/campushub-backend/src/*.ts' |
+    "${lab_dir}/campushub-backend/src/*.ts" |
     grep -vE '/__tests__/|/src/test/' |
     while read -r file; do
       [ -f "$repo_root/$file" ] || continue
       echo
-      echo "### ${file#Lab/lab8/}"
+      echo "### ${file#"${lab_dir}"/}"
       echo
       echo '```ts'
       cat "$repo_root/$file"
@@ -43,10 +46,10 @@ repo_root="$(git rev-parse --show-toplevel)"
     done
 
   echo
-  echo "## PR diff against origin/${base_ref} (Lab/lab8)"
+  echo "## PR diff against origin/${base_ref} (${lab_dir})"
   echo
   echo '```diff'
-  git -C "$repo_root" diff "origin/${base_ref}...HEAD" -- Lab/lab8 ':(exclude)*package-lock.json'
+  git -C "$repo_root" diff "origin/${base_ref}...HEAD" -- "$lab_dir" ':(exclude)*package-lock.json'
   echo '```'
 } > "$out_file"
 
