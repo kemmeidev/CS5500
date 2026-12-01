@@ -1,0 +1,88 @@
+name: CampusHub Security Scan
+
+# Lab 10: the security gate runs next to the lab8 CI workflow (ci.yml) without
+# touching it or its auto-heal job.
+on:
+  push:
+    branches: [main]
+    paths: ["Lab/lab10/**", ".github/workflows/security.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["Lab/lab10/**", ".github/workflows/security.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Audit, security lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Lab/lab10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: Lab/lab10/package-lock.json
+
+      - name: Cache MongoDB binary (mongodb-memory-server)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('Lab/lab10/package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Fails on any high or critical advisory; moderate dev-only ones are reported
+      # but accepted (see Lab/lab10/docs/security-scan-results.md).
+      - name: npm audit (fail on high/critical)
+        id: audit
+        run: |
+          set -o pipefail
+          npm audit --audit-level=high 2>&1 | tee "$RUNNER_TEMP/npm-audit.txt"
+
+      - name: npm audit (production dependencies)
+        run: |
+          set -o pipefail
+          npm audit --omit=dev 2>&1 | tee "$RUNNER_TEMP/npm-audit-prod.txt"
+
+      # Backend lint includes eslint-plugin-security with --max-warnings 0.
+      - name: Static security scan (eslint-plugin-security)
+        run: npm run lint
+
+      - name: Security regression and unit tests
+        run: npm run test:coverage -w campushub-backend
+
+      - name: Job summary
+        if: always() && steps.audit.outcome != 'skipped'
+        run: |
+          {
+            echo "## Security scan"
+            echo '```text'
+            tail -n 3 "$RUNNER_TEMP/npm-audit.txt"
+            echo "--- production only ---"
+            cat "$RUNNER_TEMP/npm-audit-prod.txt" 2>/dev/null || echo "(not run)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload audit logs
+        if: always() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan
+          path: |
+            ${{ runner.temp }}/npm-audit.txt
+            ${{ runner.temp }}/npm-audit-prod.txt
+          retention-days: 14
