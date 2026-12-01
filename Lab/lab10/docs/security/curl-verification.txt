@@ -1,0 +1,48 @@
+$ curl -i -X POST http://localhost:3000/api/v1/reservations (no token)
+HTTP/1.1 401 Unauthorized
+{"code":"UNAUTHORIZED","message":"A valid bearer token is required."}
+
+$ curl -i -X POST http://localhost:3000/api/v1/reservations -H 'Authorization: Bearer <user-456>'
+HTTP/1.1 201 Created
+{"id":"6b175e586c7241c8b056eeed","resourceId":"66f000000000000000000101","userId":"user-456","startTime":"2026-12-20T10:00:00.000Z","endTime":"2026-12-20T11:00:00.000Z","status":"CONFIRMED"}
+
+$ curl -i -X POST http://localhost:3000/api/v1/reservations -H 'Authorization: Bearer <user-789>' (body userId user-456)
+HTTP/1.1 403 Forbidden
+{"code":"FORBIDDEN","message":"You may only act on your own reservations."}
+
+$ curl -i http://localhost:3000/api/v1/reservations/user/user-456 -H 'Authorization: Bearer <user-789>'
+HTTP/1.1 403 Forbidden
+{"code":"FORBIDDEN","message":"You may only act on your own reservations."}
+
+$ curl -i -X PATCH http://localhost:3000/api/v1/reservations/6b175e586c7241c8b056eeed/cancel (no token)
+HTTP/1.1 401 Unauthorized
+{"code":"UNAUTHORIZED","message":"A valid bearer token is required."}
+
+$ curl -i -X PATCH http://localhost:3000/api/v1/reservations/6b175e586c7241c8b056eeed/cancel -H 'Authorization: Bearer <tampered>'
+HTTP/1.1 401 Unauthorized
+{"code":"UNAUTHORIZED","message":"A valid bearer token is required."}
+
+$ curl -i -X PATCH http://localhost:3000/api/v1/reservations/6b175e586c7241c8b056eeed/cancel -H 'Authorization: Bearer <user-789>'
+HTTP/1.1 403 Forbidden
+{"code":"FORBIDDEN","message":"You may only act on your own reservations."}
+
+$ curl -i -X POST http://localhost:3000/api/v1/reservations -H 'Authorization: Bearer <user-456>' -d '{"userId":{"$ne":null},...}'
+HTTP/1.1 400 Bad Request
+{"code":"VALIDATION_ERROR","message":"Request key userId.$ne is not allowed: keys must not start with $ or contain a dot."}
+
+$ curl -i 'http://localhost:3000/api/v1/resources?type=ROOM&type=LAB'
+HTTP/1.1 400 Bad Request
+{"code":"VALIDATION_ERROR","message":"Query parameter type must be given exactly once."}
+
+$ curl -i http://localhost:3000/api/v1/reservations/user/user-456 -H 'Authorization: Bearer <user-456>'
+HTTP/1.1 200 OK
+[{"id":"6b175e586c7241c8b056eeed","resourceId":"66f000000000000000000101","userId":"user-456","startTime":"2026-12-20T10:00:00.000Z","endTime":"2026-12-20T11:00:00.000Z","status":"CONFIRMED"}]
+
+$ curl -i -X PATCH http://localhost:3000/api/v1/reservations/6b175e586c7241c8b056eeed/cancel -H 'Authorization: Bearer <user-456>'
+HTTP/1.1 200 OK
+{"id":"6b175e586c7241c8b056eeed","resourceId":"66f000000000000000000101","userId":"user-456","startTime":"2026-12-20T10:00:00.000Z","endTime":"2026-12-20T11:00:00.000Z","status":"CANCELLED"}
+
+$ curl -i http://localhost:3000/api/v1/reservations/user/user-456 -H 'Authorization: Bearer <admin-1 ADMIN>'
+HTTP/1.1 200 OK
+[{"id":"6b175e586c7241c8b056eeed","resourceId":"66f000000000000000000101","userId":"user-456","startTime":"2026-12-20T10:00:00.000Z","endTime":"2026-12-20T11:00:00.000Z","status":"CANCELLED"}]
+
