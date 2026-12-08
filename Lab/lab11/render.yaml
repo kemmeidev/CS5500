@@ -1,0 +1,64 @@
+# Render Blueprint for CampusHub (Lab 11). In the Render dashboard:
+#   New > Blueprint > kemmeidev/CS5500, branch lab11, Blueprint path Lab/lab11/render.yaml
+# `sync: false` values are secrets or deploy-time URLs: Render asks for them on the
+# first deploy and never stores them in this repo. Database: MongoDB Atlas (M0).
+services:
+  # REST API: the production Docker image from campushub-backend/Dockerfile.
+  - type: web
+    name: campushub-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: lab11
+    rootDir: Lab/lab11
+    dockerContext: .
+    dockerfilePath: ./campushub-backend/Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      # Exact origin of the static site below, e.g. https://campushub-web.onrender.com
+      - key: CLIENT_ORIGIN
+        sync: false
+    # Render injects PORT itself; the API reads it from the environment.
+
+  # SPA: the Vite bundle served from Render's CDN.
+  - type: web
+    name: campushub-web
+    runtime: static
+    branch: lab11
+    rootDir: Lab/lab11
+    # --ignore-scripts skips mongodb-memory-server's binary download (tests only);
+    # shared/ is then built explicitly before the client.
+    buildCommand: >-
+      npm ci --ignore-scripts -w @campushub/shared -w client &&
+      npm run build -w @campushub/shared &&
+      npm run build -w client
+    staticPublishPath: ./client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Full API base, e.g. https://campushub-api.onrender.com/api/v1
+      - key: VITE_API_BASE_URL
+        sync: false
+      # `npm run token -- demo-user STUDENT 2160`, signed with the API's JWT_SECRET.
+      - key: VITE_AUTH_TOKEN
+        sync: false
