@@ -54,7 +54,8 @@ src/
 ├── routes/        # path → controller wiring
 ├── controllers/   # HTTP request/response handling
 ├── middleware/    # Express middleware: errorHandler.ts (404 + error mapping),
-│                  # auth.ts (JWT authN + ownership authZ), sanitize.ts (injection/HPP)
+│                  # auth.ts (JWT authN + ownership authZ), sanitize.ts (injection/HPP),
+│                  # cors.ts (CLIENT_ORIGIN allowlist)
 ├── services/      # business logic + domain errors
 ├── models/        # Mongoose schemas and their interfaces
 └── test/          # Jest harness: setup.ts (in-memory MongoDB) + fixtures.ts
@@ -126,6 +127,9 @@ after amending this file).
   never from a client-supplied `userId`. Only `ADMIN` may act for another user.
 - `middleware/sanitize.ts` rejects `$`/dotted keys and repeated query parameters
   app-wide. Keep it: services still type-check every field, but it is the boundary.
+- `middleware/cors.ts` sends `Access-Control-*` headers only to origins listed in
+  `CLIENT_ORIGIN`. Never answer with `*` or reflect an unlisted origin: the API takes
+  bearer tokens, and the allowlist is what keeps other sites from calling it.
 - `npm run lint` runs `eslint-plugin-security` with `--max-warnings 0`. A
   `security/*` disable needs a same-line reason that shows the input is not
   client-controlled.
@@ -182,7 +186,7 @@ npm run format                          # must leave no [warn] lines
 test -f .env || cp .env-example .env
 brew services start mongodb-community && npm run seed
 npm run dev                             # background
-curl -i http://localhost:3000/api/v1/<endpoint>
+curl -i http://localhost:5000/api/v1/<endpoint>
 ```
 
 Paste the real status line and body of each curl call into the report; never write

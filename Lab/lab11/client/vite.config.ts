@@ -5,9 +5,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // The backend has no CORS middleware; proxying keeps the browser same-origin.
+    // Same-origin in dev: the backend's CORS allowlist (CLIENT_ORIGIN) can stay empty.
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api': 'http://localhost:5000',
     },
   },
 })

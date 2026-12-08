@@ -20,7 +20,7 @@ Run from `client/`.
 | `npm run lint`    | oxlint — must report 0 errors                       |
 | `npm run preview` | Serve the production build                          |
 
-The dev server proxies `/api` to `http://localhost:3000` (`vite.config.ts`), so the
+The dev server proxies `/api` to `http://localhost:5000` (`vite.config.ts`), so the
 backend needs no CORS. `VITE_API_BASE_URL` overrides the base URL (see `.env.example`).
 The reservation endpoints require a bearer token: put `VITE_AUTH_TOKEN` in
 `.env.local` (`cd ../campushub-backend && npm run token -- user-456`). The current

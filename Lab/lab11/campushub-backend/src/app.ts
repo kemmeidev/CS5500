@@ -1,5 +1,6 @@
 import express from "express";
 import type { Express } from "express";
+import { corsPolicy } from "./middleware/cors.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { sanitizeRequest } from "./middleware/sanitize.js";
 import healthRoutes from "./routes/health.routes.js";
@@ -12,6 +13,8 @@ const app: Express = express();
 
 // Do not advertise the framework (OWASP A05).
 app.disable("x-powered-by");
+// Before every parser, so a preflight is answered without touching the body.
+app.use(corsPolicy);
 // The largest valid body is a few hundred bytes; the cap bounds parser work.
 app.use(express.json({ limit: "10kb" }));
 app.use(sanitizeRequest);

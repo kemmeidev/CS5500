@@ -11,6 +11,8 @@ process.env["PORT"] ??= "3000";
 process.env["MONGODB_URI"] ??= "mongodb://127.0.0.1:1/unused";
 // Overwritten, not defaulted: test tokens are signed with this exact secret.
 process.env["JWT_SECRET"] = TEST_JWT_SECRET;
+// Overwritten: the CORS tests rely on exactly this allowlist.
+process.env["CLIENT_ORIGIN"] = "https://app.campushub.test";
 
 let mongo: MongoMemoryServer | undefined;
 

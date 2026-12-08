@@ -5,6 +5,7 @@ export interface IAppConfig {
   nodeEnv: NodeEnv;
   mongodbUri: string;
   jwtSecret: string;
+  clientOrigins: readonly string[];
 }
 
 const NODE_ENVS: readonly NodeEnv[] = ["development", "test", "production"];
@@ -51,12 +52,43 @@ function parseJwtSecret(raw: string): string {
   return raw;
 }
 
+function optionalEnv(name: string): string {
+  // `name` is always a literal from loadConfig(), never request input.
+  // eslint-disable-next-line security/detect-object-injection -- see above
+  return process.env[name]?.trim() ?? "";
+}
+
+// Comma-separated browser origins allowed to call the API cross-origin. Each entry
+// must be an exact origin (scheme://host[:port], no path or trailing slash),
+// because the browser compares the Origin header byte for byte.
+function parseClientOrigins(raw: string): readonly string[] {
+  if (raw === "") {
+    return [];
+  }
+  return raw.split(",").map((entry: string): string => {
+    const candidate = entry.trim();
+    let origin: string;
+    try {
+      origin = new URL(candidate).origin;
+    } catch {
+      origin = "";
+    }
+    if (origin !== candidate) {
+      throw new Error(
+        `Invalid CLIENT_ORIGIN entry: "${candidate}" must be an origin such as https://app.example.com`,
+      );
+    }
+    return origin;
+  });
+}
+
 function loadConfig(): IAppConfig {
   return {
     port: parsePort(requireEnv("PORT")),
     nodeEnv: parseNodeEnv(requireEnv("NODE_ENV")),
     mongodbUri: requireEnv("MONGODB_URI"),
     jwtSecret: parseJwtSecret(requireEnv("JWT_SECRET")),
+    clientOrigins: parseClientOrigins(optionalEnv("CLIENT_ORIGIN")),
   };
 }
 
