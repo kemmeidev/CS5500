@@ -6,3 +6,8 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+
+# Local secrets (docker-compose reads .env from this folder)
+.env
+.env.*
+!.env.example
