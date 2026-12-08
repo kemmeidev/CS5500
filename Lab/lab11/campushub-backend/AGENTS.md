@@ -27,7 +27,7 @@ Run from `campushub-backend/`.
 | `npm run format`        | Prettier write                                                              |
 | `npm run seed`          | Reset the DB: upsert seed resources, clear reservations (not in production) |
 | `npm run e2e:server`    | API on a seeded in-memory MongoDB, for the Playwright suite (`../e2e/`)     |
-| `npm run token -- <id>` | Print a dev access token (`[STUDENT\|STAFF\|ADMIN]`, default STUDENT; 8 h)  |
+| `npm run token -- <id>` | Print a dev access token (`[STUDENT\|STAFF\|ADMIN] [hours]`; STUDENT, 8 h)  |
 
 `.env` is loaded by Node's native `--env-file-if-exists`, so there is deliberately no
 `dotenv` dependency. `dev`, `start` and `seed` exit at startup if MongoDB at
