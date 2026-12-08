@@ -7,9 +7,11 @@ import type {
 } from '@campushub/shared'
 import { bearer } from './auth.ts'
 
-// Test data goes straight to the API server booted by playwright.config.ts,
-// through the same public endpoints the client uses.
-const API_BASE_URL = 'http://localhost:3000/api/v1'
+// Test data goes straight to the API server (booted by playwright.config.ts, or the
+// deployed one under playwright.live.config.ts) through the public endpoints the
+// client uses.
+const API_BASE_URL: string =
+  process.env['E2E_API_URL'] ?? 'http://localhost:3000/api/v1'
 
 export const SIGNED_IN_USER = 'user-456'
 export const OTHER_STUDENT = 'user-789'

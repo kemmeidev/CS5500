@@ -35,7 +35,10 @@ export default defineConfig({
       command: 'npm run dev -w client -- --strictPort',
       // Overrides any developer token in client/.env.local: the browser signs in
       // as the E2E user, with a token the E2E API server accepts.
-      env: { VITE_AUTH_TOKEN: tokenFor('user-456') },
+      env: {
+        VITE_AUTH_TOKEN: tokenFor('user-456'),
+        API_PROXY_TARGET: 'http://localhost:3000',
+      },
       url: CLIENT_URL,
       reuseExistingServer: false,
       timeout: 60_000,

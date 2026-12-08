@@ -64,6 +64,9 @@ Never commit `.env`, `node_modules/` or build output, and never `git add -f` pas
 starts both servers itself and never reuses running ones, so stop any `npm run dev`
 on ports 3000 and 5173 first. The API is `campushub-backend`'s `npm run e2e:server`:
 a seeded in-memory MongoDB, so no local mongod is needed and every run starts clean.
+It listens on 3000 (not the dev API's 5000), and the config points the Vite proxy
+there through `API_PROXY_TARGET`. `npm run test:e2e:live` runs the same suite against
+the deployed stack (`playwright.live.config.ts`; see `docs/deployment.md`).
 After a fresh clone: `npx playwright install chromium`.
 
 - `e2e/scenarios/*.feature` is the acceptance criteria and changes before the spec.
