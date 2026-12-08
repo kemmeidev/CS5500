@@ -1,0 +1,13 @@
+
+campushub-backend/src/config/env.config.ts
+  12:17  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+
+campushub-backend/src/services/__tests__/reservation.service.test.ts
+  298:14  warning  Generic Object Injection Sink  security/detect-object-injection
+
+campushub-backend/src/services/reservation.service.ts
+  25:3   warning  Unsafe Regular Expression                   security/detect-unsafe-regex
+  49:17  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+
+✖ 4 problems (0 errors, 4 warnings)
+

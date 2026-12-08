@@ -1,0 +1,6 @@
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (606ms)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (230ms)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (236ms)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (162ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (127ms)
+  5 passed (4.1s)
