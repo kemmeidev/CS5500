@@ -17,13 +17,27 @@ lab11/                   # npm workspace root: run `npm install` here, once
 │   ├── scenarios/       # Gherkin acceptance criteria (*.feature)
 │   ├── support/         # API test-data helpers and date helpers
 │   └── *.spec.ts        # one spec per feature file
-└── playwright.config.ts # boots the E2E API server and the Vite client
+├── playwright.config.ts       # boots the E2E API server and the Vite client
+├── playwright.live.config.ts  # same suite against the deployed stack
+├── docker-compose.yml         # local stack: mongo + seed + backend + nginx frontend
+├── render.yaml                # Render Blueprint: Docker API + static site
+└── docs/deployment.md         # live URLs, env vars, deploy steps, CORS audit
 ```
 
 Root scripts run every workspace: `npm run build`, `npm run typecheck` (which also
 type checks `e2e/` through the root `tsconfig.json`), `npm run lint`.
 `npm install` builds `shared/` (postinstall). After editing `shared/src/`, run
 `npm run build -w @campushub/shared` before the other packages will see the change.
+
+## Containers and deployment
+
+- Both Dockerfiles (`campushub-backend/Dockerfile`, `client/Dockerfile`) build from
+  this folder, because both need `shared/`. Run `docker build -f <pkg>/Dockerfile .`,
+  never from inside the package.
+- Secrets never go in an image, `docker-compose.yml` or `render.yaml`. They come from
+  the git-ignored `.env` here (`.env.example` lists them) or from Render's `sync: false`
+  prompts. A new variable goes into `.env.example` and `docs/deployment.md`.
+- The API listens on 5000 in dev and in containers; Render injects its own `PORT`.
 
 ## Where to look
 
