@@ -1,0 +1,15 @@
+node_modules/
+dist/
+
+# Playwright output
+test-results/
+playwright-report/
+playwright-report-live/
+test-results-live/
+blob-report/
+playwright/.cache/
+
+# Local secrets (docker-compose reads .env from this folder)
+.env
+.env.*
+!.env.example

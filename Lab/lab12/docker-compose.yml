@@ -1,0 +1,81 @@
+# Local full stack: MongoDB + API + SPA on one Docker network.
+#   cp .env.example .env    # then fill in the secrets
+#   docker compose up --build
+# App: http://localhost:3000   API health: http://localhost:5000/api/v1/health
+name: campushub
+
+services:
+  mongo:
+    image: mongo:latest
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # One-off: upserts the seed resources, clears reservations, then exits.
+  # seed.service.ts refuses NODE_ENV=production, so this run is development.
+  seed:
+    build:
+      context: .
+      dockerfile: campushub-backend/Dockerfile
+    image: campushub-backend
+    command: ["node", "dist/scripts/seed.js"]
+    environment:
+      NODE_ENV: development
+      PORT: "5000"
+      MONGODB_URI: mongodb://mongo:27017/campushub
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    image: campushub-backend
+    build:
+      context: .
+      dockerfile: campushub-backend/Dockerfile
+    restart: unless-stopped
+    ports:
+      # macOS AirPlay Receiver holds host port 5000: set API_HOST_PORT=5050 in .env
+      # if it is on. The container always listens on 5000.
+      - "${API_HOST_PORT:-5000}:5000"
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MONGODB_URI: mongodb://mongo:27017/campushub
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      # The SPA reaches the API through nginx (same origin), so no CORS entry is needed.
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_AUTH_TOKEN: ${VITE_AUTH_TOKEN:?set VITE_AUTH_TOKEN in .env}
+    image: campushub-client
+    restart: unless-stopped
+    ports:
+      - "${WEB_HOST_PORT:-3000}:80"
+    environment:
+      API_UPSTREAM: http://backend:5000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mongo-data:

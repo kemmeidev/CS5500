@@ -1,0 +1,8 @@
+$ curl -s -w ' [%{http_code}, %{time_total}s]' https://campushub-api-ghsb.onrender.com/api/v1/health
+{"status":"ok","service":"campushub-backend","environment":"production","uptimeSeconds":351.301,"timestamp":"2026-12-15T08:31:52.906Z"} [200, 0.222832s]
+$ curl -s -o /dev/null -w '%{http_code}' https://campushub-web-3y5o.onrender.com/
+200
+$ curl -s https://campushub-api-ghsb.onrender.com/api/v1/resources | jq length
+4
+$ curl -s -o /dev/null -w '%{http_code}' https://campushub-web-3y5o.onrender.com/any/deep/link   # SPA rewrite
+200

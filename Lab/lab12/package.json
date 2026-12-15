@@ -1,0 +1,26 @@
+{
+  "name": "campushub",
+  "private": true,
+  "description": "CampusHub Lab 12 workspace: shared contract types, backend and client",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "campushub-backend",
+    "client"
+  ],
+  "scripts": {
+    "postinstall": "npm run build -w @campushub/shared",
+    "build": "npm run build --workspaces",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test:coverage -w campushub-backend && npm run test:e2e",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:live": "playwright test -c playwright.live.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
