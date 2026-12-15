@@ -21,11 +21,15 @@ lab12/                   # npm workspace root: run `npm install` here, once
 ├── playwright.live.config.ts  # same suite against the deployed stack
 ├── docker-compose.yml         # local stack: mongo + seed + backend + nginx frontend
 ├── render.yaml                # Render Blueprint: Docker API + static site
-└── docs/deployment.md         # live URLs, env vars, deploy steps, CORS audit
+└── docs/
+    ├── deployment.md               # live URLs, env vars, deploy steps, CORS audit
+    ├── audit.md                    # Lab 12 four-layer audit (evidence in audit/)
+    └── prompt-trajectory-report.md # how the context files steered Labs 1–12
 ```
 
 Root scripts run every workspace: `npm run build`, `npm run typecheck` (which also
-type checks `e2e/` through the root `tsconfig.json`), `npm run lint`.
+type checks `e2e/` through the root `tsconfig.json`), `npm run lint`. `npm test` runs
+every suite: backend Jest with the coverage gate, then the Playwright E2E suite.
 `npm install` builds `shared/` (postinstall). After editing `shared/src/`, run
 `npm run build -w @campushub/shared` before the other packages will see the change.
 

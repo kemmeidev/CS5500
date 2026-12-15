@@ -1,0 +1,35 @@
+$ npx jest --coverage --collectCoverageFrom="src/**/*.ts" (minus scripts/, test/, server.ts)   # audit only; jest.config.ts gate unchanged
+----------------------------|---------|----------|---------|---------|----------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s    
+----------------------------|---------|----------|---------|---------|----------------------
+All files                   |   93.42 |     92.9 |   95.77 |    93.3 |                      
+ src                        |     100 |      100 |     100 |     100 |                      
+  app.ts                    |     100 |      100 |     100 |     100 |                      
+ src/config                 |   66.66 |    63.15 |      75 |   65.71 |                      
+  database.config.ts        |       0 |      100 |       0 |       0 | 6-16                 
+  env.config.ts             |   77.41 |    63.15 |     100 |   76.66 | 18,26,36,48,66,74,77 
+ src/controllers            |     100 |      100 |     100 |     100 |                      
+  health.controller.ts      |     100 |      100 |     100 |     100 |                      
+  reservation.controller.ts |     100 |      100 |     100 |     100 |                      
+  resource.controller.ts    |     100 |      100 |     100 |     100 |                      
+ src/middleware             |   94.87 |    94.33 |     100 |   94.87 |                      
+  auth.ts                   |   92.85 |    83.33 |     100 |   92.85 | 19                   
+  cors.ts                   |     100 |      100 |     100 |     100 |                      
+  errorHandler.ts           |   88.88 |     91.3 |     100 |   88.88 | 28,51-52             
+  sanitize.ts               |     100 |      100 |     100 |     100 |                      
+ src/models                 |      75 |       50 |     100 |      75 |                      
+  Reservation.model.ts      |   85.71 |       50 |     100 |   85.71 | 40                   
+  Resource.model.ts         |     100 |      100 |     100 |     100 |                      
+  User.model.ts             |       0 |      100 |     100 |       0 | 15-30                
+ src/routes                 |     100 |      100 |     100 |     100 |                      
+  health.routes.ts          |     100 |      100 |     100 |     100 |                      
+  reservation.routes.ts     |     100 |      100 |     100 |     100 |                      
+  resource.routes.ts        |     100 |      100 |     100 |     100 |                      
+ src/services               |     100 |      100 |     100 |     100 |                      
+  auth.service.ts           |     100 |      100 |     100 |     100 |                      
+  domain.errors.ts          |     100 |      100 |     100 |     100 |                      
+  health.service.ts         |     100 |      100 |     100 |     100 |                      
+  reservation.service.ts    |     100 |      100 |     100 |     100 |                      
+  resource.service.ts       |     100 |      100 |     100 |     100 |                      
+  seed.service.ts           |     100 |      100 |     100 |     100 |                      
+----------------------------|---------|----------|---------|---------|----------------------

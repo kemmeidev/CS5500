@@ -1,0 +1,59 @@
+$ npm test   # = npm run test:coverage -w campushub-backend && npm run test:e2e
+> test
+> npm run test:coverage -w campushub-backend && npm run test:e2e
+> campushub-backend@1.0.0 test:coverage
+> NODE_OPTIONS=--experimental-vm-modules jest --coverage
+(node:87546) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87547) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87545) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87544) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87541) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87542) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87543) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+----------------------------|---------|----------|---------|---------|-------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------------------|---------|----------|---------|---------|-------------------
+All files                   |     100 |      100 |     100 |     100 |                   
+ controllers                |     100 |      100 |     100 |     100 |                   
+  health.controller.ts      |     100 |      100 |     100 |     100 |                   
+  reservation.controller.ts |     100 |      100 |     100 |     100 |                   
+  resource.controller.ts    |     100 |      100 |     100 |     100 |                   
+ services                   |     100 |      100 |     100 |     100 |                   
+  auth.service.ts           |     100 |      100 |     100 |     100 |                   
+  domain.errors.ts          |     100 |      100 |     100 |     100 |                   
+  health.service.ts         |     100 |      100 |     100 |     100 |                   
+  reservation.service.ts    |     100 |      100 |     100 |     100 |                   
+  resource.service.ts       |     100 |      100 |     100 |     100 |                   
+  seed.service.ts           |     100 |      100 |     100 |     100 |                   
+----------------------------|---------|----------|---------|---------|-------------------
+=============================== Coverage summary ===============================
+Statements   : 100% ( 145/145 )
+Branches     : 100% ( 81/81 )
+Functions    : 100% ( 43/43 )
+Lines        : 100% ( 141/141 )
+================================================================================
+Test Suites: 7 passed, 7 total
+Tests:       125 passed, 125 total
+Snapshots:   0 total
+Time:        2.605 s, estimated 3 s
+Ran all test suites.
+> test:e2e
+> playwright test
+[API] 
+[API] > campushub-backend@1.0.0 e2e:server
+[API] > tsx src/scripts/e2e-server.ts
+[API] 
+Running 5 tests using 1 worker
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (363ms)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (229ms)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (249ms)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (184ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (175ms)
+  5 passed (2.8s)

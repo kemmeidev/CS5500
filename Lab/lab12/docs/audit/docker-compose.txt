@@ -1,0 +1,55 @@
+$ docker compose up --build -d --wait
+ Container campushub-backend-1 Healthy 
+ Container campushub-backend-1 Started 
+ Container campushub-frontend-1 Healthy 
+ Container campushub-frontend-1 Started 
+ Container campushub-mongo-1 Healthy 
+ Container campushub-mongo-1 Started 
+ Container campushub-seed-1 Exited 
+ Container campushub-seed-1 Started 
+ Image campushub-backend Built 
+ Image campushub-client Built 
+
+$ docker compose ps -a
+SERVICE    IMAGE               STATE     STATUS
+backend    campushub-backend   running   Up 48 seconds (healthy)
+frontend   campushub-client    running   Up 42 seconds (healthy)
+mongo      mongo:latest        running   Up About a minute (healthy)
+seed       campushub-backend   exited    Exited (0) 48 seconds ago
+
+$ docker compose logs seed backend
+backend-1  | MongoDB connected: mongo:27017/campushub
+backend-1  | campushub-backend listening on port 5000 [production]
+seed-1     | MongoDB connected: mongo:27017/campushub
+seed-1     | Seed complete: 4 resources written, 3 reservations cleared.
+
+$ curl -s http://localhost:5050/api/v1/health
+{"status":"ok","service":"campushub-backend","environment":"production","uptimeSeconds":48.586,"timestamp":"2026-12-15T08:31:40.768Z"}
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/v1/resources   # through nginx
+200
+
+# Secrets: environment of the running backend container (values masked)
+$ docker compose exec backend env | grep -E "JWT_SECRET|MONGODB_URI|NODE_ENV|CLIENT_ORIGIN"
+CLIENT_ORIGIN=
+JWT_SECRET=<set from .env, 64 chars>
+MONGODB_URI=mongodb://mongo:27017/campushub
+NODE_ENV=production
+
+# Secrets: no .env inside either image, and none baked into image config
+$ docker run --rm --entrypoint sh campushub-backend -c 'find / -name ".env*" -not -path "/proc/*" | wc -l'
+0
+$ docker image inspect campushub-backend --format '{{.Config.Env}}' | grep -c SECRET
+0
+$ docker run --rm --entrypoint sh campushub-client -c 'find / -name ".env*" -not -path "/proc/*" | wc -l'
+0
+$ docker image inspect campushub-client --format '{{.Config.Env}}' | grep -c SECRET
+0
+
+$ LIVE_APP_URL=http://localhost:3000 E2E_API_URL=http://localhost:5050/api/v1 npx playwright test -c playwright.live.config.ts
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (559ms)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (245ms)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (240ms)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (194ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (141ms)
+  5 passed (1.8s)
