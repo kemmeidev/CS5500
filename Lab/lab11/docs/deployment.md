@@ -2,10 +2,10 @@
 
 ## Live production URLs
 
-| What                  | URL                                                     |
-| --------------------- | ------------------------------------------------------- |
-| Live application      | `<LIVE_APP_URL>` (Render static site `campushub-web`)   |
-| Live API health check | `<LIVE_API_URL>/api/v1/health` (Render `campushub-api`) |
+| What                  | URL                                                    |
+| --------------------- | ------------------------------------------------------ |
+| Live application      | https://campushub-web-3y5o.onrender.com (Render static site `campushub-web`)  |
+| Live API health check | https://campushub-api-ghsb.onrender.com/api/v1/health (Render `campushub-api`) |
 
 The API runs on Render's free plan, which sleeps after about 15 minutes without
 traffic. The first request after that takes up to a minute while it wakes up; open
@@ -97,9 +97,9 @@ docker compose up --build
 | `campushub-api` | `NODE_ENV`          | `production` (set in `render.yaml`)                       |
 | `campushub-api` | `MONGODB_URI`       | Atlas connection string (secret)                          |
 | `campushub-api` | `JWT_SECRET`        | `openssl rand -hex 32` (secret, at least 32 characters)   |
-| `campushub-api` | `CLIENT_ORIGIN`     | `<LIVE_APP_URL>`: an exact origin with no trailing slash   |
+| `campushub-api` | `CLIENT_ORIGIN`     | `https://campushub-web-3y5o.onrender.com`: an exact origin with no trailing slash |
 | `campushub-api` | `PORT`              | Injected by Render                                        |
-| `campushub-web` | `VITE_API_BASE_URL` | `<LIVE_API_URL>/api/v1`                                   |
+| `campushub-web` | `VITE_API_BASE_URL` | `https://campushub-api-ghsb.onrender.com/api/v1` |
 | `campushub-web` | `VITE_AUTH_TOKEN`   | `npm run token -- user-456 STUDENT 2160`, signed with the API's `JWT_SECRET` |
 | `campushub-web` | `NODE_VERSION`      | `20` (set in `render.yaml`)                               |
 
@@ -110,12 +110,16 @@ docker compose up --build
   unlisted origin. Preflights cover `GET, POST, PATCH` with `Authorization, Content-Type`.
 - Unit coverage: `src/routes/__tests__/cors.routes.test.ts` tests an allowed origin, an
   unlisted origin, a request without an Origin header, and preflights from both kinds of origin.
-- Live checks against the deployed API:
+- Live checks against the deployed API (full output in
+  [`deployment/live-verification.txt`](deployment/live-verification.txt)):
 
-```text
-<curl -i -H "Origin: <LIVE_APP_URL>" <LIVE_API_URL>/api/v1/health>
-<curl -i -H "Origin: https://evil.example" <LIVE_API_URL>/api/v1/health>
-```
+| Request                                                     | Result                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| `GET /api/v1/health` with `Origin:` the live app            | `200`, `access-control-allow-origin: https://campushub-web-3y5o.onrender.com` |
+| `GET /api/v1/health` with `Origin: https://evil.example`    | `200`, **no** `access-control-allow-origin`: the browser blocks it |
+| `OPTIONS /api/v1/reservations` preflight from the live app  | `204`, methods `GET, POST, PATCH, OPTIONS`, headers `Authorization, Content-Type` |
+| `POST /api/v1/reservations` without a token                 | `401 UNAUTHORIZED`: CORS opens the browser path, not the auth |
+| `GET /api/v1/health`                                        | `"environment":"production"`: `NODE_ENV` is set           |
 
 - Secrets live only in the Render dashboard (`sync: false`) and in git-ignored `.env`
   files. `.dockerignore` keeps every `.env` out of the build context.
@@ -125,15 +129,32 @@ docker compose up --build
 The Playwright suite from Lab 9 runs unchanged against the deployed stack:
 
 ```bash
-LIVE_APP_URL=<LIVE_APP_URL> \
-E2E_API_URL=<LIVE_API_URL>/api/v1 \
+LIVE_APP_URL=https://campushub-web-3y5o.onrender.com \
+E2E_API_URL=https://campushub-api-ghsb.onrender.com/api/v1 \
 E2E_JWT_SECRET=<the API's JWT_SECRET> \
 npm run test:e2e:live
 ```
 
 ```text
-<paste of the live run>
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (1.6s)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (1.5s)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (1.6s)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (691ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (586ms)
+
+  5 passed (6.5s)
 ```
+
+Scenario 1 books Study Room 302 through the public web interface, and the API stores it
+in MongoDB Atlas. The screenshot shows the confirmation on the live site:
+
+![Reservation created on the live site](deployment/live-reservation-created.png)
+
+The double-booking scenario shows the API's 409 conflict on the live site as well:
+[`deployment/live-conflict-alert.png`](deployment/live-conflict-alert.png). Every test
+cancels what it booked, so the live data is left clean.
 
 ## Known limitations
 
