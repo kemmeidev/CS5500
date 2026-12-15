@@ -65,6 +65,9 @@ docker compose up --build
   set `API_HOST_PORT=5050` in `.env`.
 - `seed` runs once before `backend` starts. It loads the catalogue and clears old
   reservations.
+- Verified on 2026-12-14: all four services healthy, seed exited 0, and the Playwright
+  suite passed 5/5 through nginx → backend → mongo. The evidence is in
+  [`deployment/compose-verification.txt`](deployment/compose-verification.txt).
 
 ## Cloud deployment (Render Blueprint + MongoDB Atlas)
 

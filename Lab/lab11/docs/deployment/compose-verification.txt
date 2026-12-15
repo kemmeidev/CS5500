@@ -1,0 +1,61 @@
+$ docker compose ps -a
+SERVICE    IMAGE               STATE     STATUS                      PORTS
+backend    campushub-backend   running   Up 43 seconds (healthy)     0.0.0.0:5050->5000/tcp, [::]:5050->5000/tcp
+frontend   campushub-client    running   Up 38 seconds (healthy)     0.0.0.0:3000->80/tcp, [::]:3000->80/tcp
+mongo      mongo:latest        running   Up 50 seconds (healthy)     0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp
+seed       campushub-backend   exited    Exited (0) 44 seconds ago   
+
+$ docker compose logs seed backend
+seed-1  | MongoDB connected: mongo:27017/campushub
+seed-1  | Seed complete: 4 resources written, 0 reservations cleared.
+backend-1  | MongoDB connected: mongo:27017/campushub
+backend-1  | campushub-backend listening on port 5000 [production]
+
+$ curl -i http://localhost:5050/api/v1/health   # backend, direct
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: application/json; charset=utf-8
+Content-Length: 134
+ETag: W/"86-cyg5P9HyqFsAOFqqc0rNl3//k3E"
+Date: Tue, 15 Dec 2026 07:24:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok","service":"campushub-backend","environment":"production","uptimeSeconds":44.012,"timestamp":"2026-12-15T07:24:34.656Z"}
+
+$ curl -i http://localhost:3000/api/v1/resources   # through nginx (same origin)
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 15 Dec 2026 07:24:34 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 508
+Connection: keep-alive
+Vary: Origin
+ETag: W/"1fc-HSU0+oJi14qURS2+4LRP47/RRGM"
+
+[{"id":"66f000000000000000000101","name":"Study Room 302","type":"ROOM","location":"Snell Library, 3rd Floor","isAvailable":true},{"id":"66f000000000000000000102","name":"3D Printer A","type":"EQUIPME
+
+
+$ curl -sI http://localhost:3000/some/spa/route   # SPA fallback
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 15 Dec 2026 07:24:34 GMT
+
+$ LIVE_APP_URL=http://localhost:3000 E2E_API_URL=http://localhost:5050/api/v1 npx playwright test -c playwright.live.config.ts   # UI through nginx -> backend -> mongo
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (495ms)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (242ms)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (240ms)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (195ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (141ms)
+
+  5 passed (1.8s)
+
+$ docker compose logs mongo | grep -c "Connection accepted"
+40
+
+$ docker images
+REPOSITORY          TAG       SIZE
+campushub-client    latest    102MB
+campushub-backend   latest    216MB
