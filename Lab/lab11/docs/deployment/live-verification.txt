@@ -1,0 +1,69 @@
+$ curl -i https://campushub-api-ghsb.onrender.com/api/v1/health
+HTTP/2 200 
+date: Tue, 15 Dec 2026 08:19:01 GMT
+content-type: application/json; charset=utf-8
+etag: W/"86-YQO+yRkusxb3Y/7sUEBqBnPWc5U"
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+
+{"status":"ok","service":"campushub-backend","environment":"production","uptimeSeconds":64.331,"timestamp":"2026-12-15T08:19:01.909Z"}
+
+
+$ curl -i https://campushub-api-ghsb.onrender.com/api/v1/resources
+HTTP/2 200 
+date: Tue, 15 Dec 2026 08:19:02 GMT
+content-type: application/json; charset=utf-8
+etag: W/"1fc-HSU0+oJi14qURS2+4LRP47/RRGM"
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+
+[{"id":"66f000000000000000000101","name":"Study Room 302","type":"ROOM","location":"Snell Library, 3rd Floor","isAvailable":true},{"id":"66f000000000000000000102","name":"3D Printer A","type":"EQUIPMENT","location":"EXP Makerspace","isAvailable":true},{"id":"66f000000000000000000103","name":"Chemistry Lab 1","type":"LAB","location":"Hurtig Hall, Room 115","isAvailable":true},{"id":"66f000000000000000000104","name":"Study Room 118","type":"ROOM","location":"Snell Library, 1st Floor","isAvailable":false}]
+
+
+$ curl -sI https://campushub-web-3y5o.onrender.com/
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+
+# CORS: allowed origin
+$ curl -i -H 'Origin: https://campushub-web-3y5o.onrender.com' https://campushub-api-ghsb.onrender.com/api/v1/health
+HTTP/2 200 
+access-control-allow-origin: https://campushub-web-3y5o.onrender.com
+vary: Origin
+vary: Accept-Encoding
+
+# CORS: unlisted origin gets no Access-Control-Allow-Origin
+$ curl -i -H 'Origin: https://evil.example' https://campushub-api-ghsb.onrender.com/api/v1/health
+HTTP/2 200 
+vary: Origin
+vary: Accept-Encoding
+
+# CORS: preflight for the booking request
+$ curl -i -X OPTIONS -H 'Origin: https://campushub-web-3y5o.onrender.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization, content-type' https://campushub-api-ghsb.onrender.com/api/v1/reservations
+HTTP/2 204 
+access-control-allow-headers: Authorization, Content-Type
+access-control-allow-methods: GET, POST, PATCH, OPTIONS
+access-control-allow-origin: https://campushub-web-3y5o.onrender.com
+access-control-max-age: 600
+
+# Reservation endpoints still require a token
+$ curl -i -X POST -H 'Content-Type: application/json' -d '{}' https://campushub-api-ghsb.onrender.com/api/v1/reservations
+HTTP/2 401 
+{"code":"UNAUTHORIZED","message":"A valid bearer token is required."}
+
+
+# Live end-to-end: the Playwright suite against the public site
+$ LIVE_APP_URL=https://campushub-web-3y5o.onrender.com E2E_API_URL=https://campushub-api-ghsb.onrender.com/api/v1 E2E_JWT_SECRET=<API secret, not shown> npm run test:e2e:live
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/reservation.spec.ts:61:3 › Feature: Campus Resource Reservation Engine › Scenario: Student successfully reserves an available study room (1.6s)
+  ✓  2 [chromium] › e2e/reservation.spec.ts:101:3 › Feature: Campus Resource Reservation Engine › Scenario: Student receives conflict alert on double-booking (1.5s)
+  ✓  3 [chromium] › e2e/reservation.spec.ts:142:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cancels an existing reservation (1.6s)
+  ✓  4 [chromium] › e2e/reservation.spec.ts:176:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot submit a booking that ends before it starts (691ms)
+  ✓  5 [chromium] › e2e/reservation.spec.ts:206:3 › Feature: Campus Resource Reservation Engine › Scenario: Student cannot select an unavailable resource (586ms)
+
+  5 passed (6.5s)

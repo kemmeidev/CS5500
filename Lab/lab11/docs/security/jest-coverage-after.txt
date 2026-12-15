@@ -1,0 +1,33 @@
+
+> campushub-backend@1.0.0 test:coverage
+> NODE_OPTIONS=--experimental-vm-modules jest --coverage
+
+----------------------------|---------|----------|---------|---------|-------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------------------|---------|----------|---------|---------|-------------------
+All files                   |     100 |      100 |     100 |     100 |                   
+ controllers                |     100 |      100 |     100 |     100 |                   
+  health.controller.ts      |     100 |      100 |     100 |     100 |                   
+  reservation.controller.ts |     100 |      100 |     100 |     100 |                   
+  resource.controller.ts    |     100 |      100 |     100 |     100 |                   
+ services                   |     100 |      100 |     100 |     100 |                   
+  auth.service.ts           |     100 |      100 |     100 |     100 |                   
+  domain.errors.ts          |     100 |      100 |     100 |     100 |                   
+  health.service.ts         |     100 |      100 |     100 |     100 |                   
+  reservation.service.ts    |     100 |      100 |     100 |     100 |                   
+  resource.service.ts       |     100 |      100 |     100 |     100 |                   
+  seed.service.ts           |     100 |      100 |     100 |     100 |                   
+----------------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 145/145 )
+Branches     : 100% ( 81/81 )
+Functions    : 100% ( 43/43 )
+Lines        : 100% ( 141/141 )
+================================================================================
+
+Test Suites: 6 passed, 6 total
+Tests:       120 passed, 120 total
+Snapshots:   0 total
+Time:        2.199 s, estimated 3 s
+Ran all test suites.

@@ -1,0 +1,16 @@
+authentication (A07: identification and authentication failures) › rejects no Authorization header with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects a non-Bearer scheme with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects a token signed with the wrong secret with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects an expired token with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects an unsigned alg "none" token with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects a token whose role is not a known role with 401 on every reservation route ->     Received: 201
+authentication (A07: identification and authentication failures) › rejects a token without a subject with 401 on every reservation route ->     Received: 201
+authorization / IDOR (A01: broken access control) › forbids cancelling another user's reservation and leaves it intact ->     Received: 200
+authorization / IDOR (A01: broken access control) › does not let STAFF cancel another user's reservation ->     Received: 200
+authorization / IDOR (A01: broken access control) › forbids listing another user's reservations ->     Received: 200
+authorization / IDOR (A01: broken access control) › forbids creating a reservation on behalf of another user ->     Received: 201
+NoSQL injection and parameter pollution (A03: injection) › rejects a $-prefixed query key ->     Received: 200
+NoSQL injection and parameter pollution (A03: injection) › rejects a $-prefixed path parameter on the list route ->     Received: 200
+NoSQL injection and parameter pollution (A03: injection) › rejects an oversized JSON body with 413 ->     Received: 400
+security headers (A05: security misconfiguration) › does not advertise the framework in X-Powered-By ->     Received: "Express"
+Tests:       19 failed, 5 passed, 24 total
