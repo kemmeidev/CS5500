@@ -8,6 +8,7 @@ agent-assisted, test-driven TypeScript project. The current code is in
 
 | | |
 | --- | --- |
+| **Screencast** | [Watch the walkthrough video](https://northeastern-my.sharepoint.com/:v:/g/personal/nakamoto_k_northeastern_edu/IQBM1zha0xlITbq5i8zTHMEQAbn2ME--Oet77l-L18K5mtY) |
 | **Live application** | https://campushub-web-3y5o.onrender.com |
 | **Live API health check** | https://campushub-api-ghsb.onrender.com/api/v1/health |
 | API contract | [`Lab/lab12/campushub-backend/docs/openapi.yaml`](Lab/lab12/campushub-backend/docs/openapi.yaml) (OpenAPI 3.0) |
